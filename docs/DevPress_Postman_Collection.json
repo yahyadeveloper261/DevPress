@@ -11,7 +11,7 @@
   "variable": [
     {
       "key": "SERVER_URL",
-      "value": "http://localhost:5000",
+      "value": "https://observant-benevolence-production-376cfe60.up.railway.app",
       "type": "string"
     },
     {

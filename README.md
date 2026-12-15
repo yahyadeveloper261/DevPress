@@ -133,7 +133,7 @@ npm run dev
 Backend URL:
 
 ```text
-http://localhost:5000
+https://observant-benevolence-production-376cfe60.up.railway.app
 ```
 
 ### 3. Frontend Setup
@@ -156,7 +156,7 @@ npm run dev
 Frontend URL:
 
 ```text
-http://localhost:5173
+https://f9cf6615-devpress.balochyahya753.workers.dev
 ```
 
 ## Environment Variables
