@@ -121,16 +121,7 @@ export default function Navbar({ sidebarOpen, onSidebarToggle }) {
         {/* Right Actions */}
         <div className="flex items-center gap-3">
 
-          {/* Search */}
-          <button
-            onClick={() =>
-              document.getElementById("search-input")?.focus()
-            }
-            className="rounded-full p-2 text-slate-600 transition hover:bg-violet-50 hover:text-violet-600"
-            aria-label="Focus search"
-          >
-            <Search size={21} />
-          </button>
+        
 
           {!token ? (
             <>

@@ -16,7 +16,7 @@
     },
     {
       "key": "BASE_URL",
-      "value": "http://localhost:5000/api",
+      "value": "https://observant-benevolence-production-376cfe60.up.railway.app/",
       "type": "string"
     },
     {

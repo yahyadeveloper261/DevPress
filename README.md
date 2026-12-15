@@ -28,6 +28,64 @@
 
 It provides a complete blogging environment with role-based access control, allowing readers to explore content, authors to publish articles, and administrators to manage platform activities.
  
+## Screenshots
+
+DevPress is designed to provide a responsive experience across desktop and mobile devices.
+
+### Desktop Screenshots
+
+#### Home Page
+![Desktop Home](screenshots/desktop/home.png)
+
+#### Explore Page
+![Desktop Explore](screenshots/desktop/explore.png)
+
+#### Login Page
+![Desktop Login](screenshots/desktop/login.png)
+
+#### Register Page
+![Desktop Register](screenshots/desktop/register.png)
+
+#### Create Article
+![Desktop Create Article](screenshots/desktop/createArticle.png)
+
+#### Article Details
+![Desktop Post Detail](screenshots/desktop/postDetail.png)
+
+#### Author Dashboard
+![Author Dashboard](screenshots/desktop/author-dashbaord.png)
+
+#### Published Articles
+![Published Articles](screenshots/desktop/published.png)
+
+#### Bookmarks
+![Desktop Bookmarks](screenshots/desktop/bookmarks.png)
+
+#### Following
+![Desktop Following](screenshots/desktop/following.png)
+
+---
+
+### Mobile Screenshots
+
+#### Mobile Home
+![Mobile Home](screenshots/mobile/home.m.png)
+
+#### Mobile Feed
+![Mobile Feed](screenshots/mobile/feed.png)
+
+#### Mobile Create Article
+![Mobile Create Article](screenshots/mobile/createArticle.png)
+
+#### Mobile Admin
+![Mobile Admin](screenshots/mobile/admin.png)
+
+#### Mobile Bookmarks
+![Mobile Bookmark](screenshots/mobile/bookmark.png)
+
+#### Mobile Following
+![Mobile Following](screenshots/mobile/following.png)
+
 ## Features
 
 ### Authentication & Authorization
@@ -106,6 +164,27 @@ devpress/
 ├── docs/
 │   └── DevPress.postman_collection.json
 │
+├── screenshots/
+│   ├── desktop/
+│   │   ├── home.png
+│   │   ├── explore.png
+│   │   ├── login.png
+│   │   ├── register.png
+│   │   ├── createArticle.png
+│   │   ├── postDetail.png
+│   │   ├── author-dashboard.png
+│   │   ├── published.png
+│   │   ├── bookmarks.png
+│   │   └── following.png
+│   │
+│   └── mobile/
+│       ├── home.png
+│       ├── feed.png
+│       ├── createArticle.png
+│       ├── admin.png
+│       ├── bookmark.png
+│       └── following.png
+│
 ├── .gitignore
 └── README.md
 ```
@@ -160,7 +239,7 @@ npm run dev
 Frontend URL:
 
 ```text
-https://f9cf6615-devpress.balochyahya753.workers.dev
+https://devpress.balochyahya753.workers.dev
 ```
 
 ## Environment Variables
