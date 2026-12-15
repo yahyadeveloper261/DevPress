@@ -23,7 +23,7 @@
 **DevPress** is a modern blogging platform developed using the MERN stack (MongoDB, Express.js, React.js, and Node.js).
 
 It provides a complete blogging environment with role-based access control, allowing readers to explore content, authors to publish articles, and administrators to manage platform activities.
-
+ 
 ## Features
 
 ### Authentication & Authorization
