@@ -187,7 +187,9 @@ Use the following accounts to test different user roles.
 
 DevPress provides REST APIs for authentication, posts, comments, likes, bookmarks, follows and administration.
 
-**Postman Collection:** [`docs/DevPress.postman_collection.json`](docs/DevPress.postman_collection.json)
+**Postman Collection:** [DevPress_Postman_Collection.json](docs/DevPress_Postman_Collection.json)
+
+
 
 **Public Postman Documentation:** Coming Soon
 
