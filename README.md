@@ -9,6 +9,14 @@
 
 [Open DevPress Live Website](https://devpress.balochyahya753.workers.dev)
 
+
+## 🎥 Live Video Demo
+
+[![Watch Live Demo](https://img.youtube.com/vi/fAApRbgIQGM/maxresdefault.jpg)](https://youtu.be/fAApRbgIQGM)
+
+**Watch Live Demo on YouTube**
+
+
 <p align="center">
   A full-stack blogging platform where readers discover articles, authors publish content, and administrators manage the community.
 </p>
