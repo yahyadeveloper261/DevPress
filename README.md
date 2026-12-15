@@ -1,8 +1,7 @@
 # DevPress – MERN Stack Blogging Platform
 
-&#x20;\<p align="center">
-&#x20; \<strong>Share Ideas. Publish Stories. Connect with Writers.\</strong>
-\</p>
+
+&#x20;\<p align="center">   \<strong>Share Ideas. Publish Stories. Connect with Writers.\</strong> \</p>
 
 \<p align="center">   A full-stack blogging platform where readers discover articles, authors publish content, and administrators manage the community. \</p>
 
