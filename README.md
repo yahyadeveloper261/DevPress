@@ -185,7 +185,7 @@ Use the following accounts to test different user roles.
 | Role   | Email              | Password     |
 | ------ | ------------------ | ------------ |
 | Reader | `reader@gmail.com` | `reader@123` |
-| Author | `author@gmail.com` | `author@123` |
+| Author | `author1@gmail.com` | `author@123` |
 | Admin  | `admin@gmail.com`  | `admin@123`  |
 
 **Note:** Demo accounts will be activated after the database seed setup is completed. These are testing credentials only, not production credentials.
