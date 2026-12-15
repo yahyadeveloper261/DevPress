@@ -1,0 +1,38 @@
+
+import mongoose from "mongoose";
+
+const followSchema = new mongoose.Schema(
+  {
+    follower: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+
+    following: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Prevent duplicate follows
+followSchema.index(
+  { follower: 1, following: 1 },
+  { unique: true }
+);
+
+// User cannot follow himself
+followSchema.pre("validate", function () {
+  if (this.follower && this.following) {
+    if (this.follower.toString() === this.following.toString()) {
+      this.invalidate("following", "You cannot follow yourself");
+    }
+  }
+});
+
+export const Follow = mongoose.model("Follow", followSchema);

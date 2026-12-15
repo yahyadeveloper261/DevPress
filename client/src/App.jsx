@@ -1,122 +1,74 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+import { Routes, Route } from "react-router-dom";
 
+import { Register } from "./pages/Register";
+import { Login } from "./pages/Login";
+
+import AuthorDashboard from "./pages/AuthorDashboard";
+import AuthorDrafts from "./pages/AuthorDrafts";
+import AuthorPosts from "./pages/AuthorPosts";
+import CreateArticle from "./pages/CreateArticle";
+
+import Home from "./pages/Home";
+import PostDetails from "./pages/PostDetail";
+import Feed from "./pages/Feed";
+import Bookmarks from "./pages/Bookmarks";
+import Explore from "./pages/Explore";
+import Following from "./pages/Following";
+import PeopleToFollow from "./pages/PeopleToFollow";
+
+// Admin Dashboard
+import AdminDashboard from "./pages/AdminDashboard";
+import ManageUsers from "./pages/ManageUsers";
+import ManagePosts from "./pages/ManagePosts";
+import ManageComments from "./pages/ManageComments";
+
+import MainLayout from "./components/layout/MainLayout";
+import ProtectedRoute from "./components/ProtectedRoute";
+
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Routes>
 
-      <div className="ticks"></div>
+      {/* Post Details - No Navbar / Sidebar */}
+      <Route path="/posts/:slug" element={<PostDetails />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {/* Main Layout - Navbar + Sidebar */}
+      <Route element={<MainLayout />}>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {/* Authentication Pages */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        {/* Public Pages */}
+        <Route path="/" element={<Home />} />
+        <Route path="/feed" element={<Feed />} />
+        <Route path="/explore" element={<Explore />} />
+
+        {/* Logged-in Users */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="/bookmarks" element={<Bookmarks />} />
+          <Route path="/following" element={<Following />} />
+          <Route path="/people-to-follow" element={<PeopleToFollow />} />
+        </Route>
+
+        {/* Author Only */}
+        <Route element={<ProtectedRoute allowedRoles={["author"]} />}>
+          <Route path="/author/dashboard" element={<AuthorDashboard />} />
+          <Route path="/author/drafts" element={<AuthorDrafts />} />
+          <Route path="/author/posts" element={<AuthorPosts />} />
+          <Route path="/create-article" element={<CreateArticle />} />
+        </Route>
+
+        {/* Admin Only */}
+        <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<ManageUsers />} />
+          <Route path="/admin/posts" element={<ManagePosts />} />
+          <Route path="/admin/comments" element={<ManageComments />} />
+        </Route>
+
+      </Route>
+    </Routes>
+  );
 }
-
-export default App
