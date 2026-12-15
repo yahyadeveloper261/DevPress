@@ -1,22 +1,13 @@
 # DevPress – MERN Stack Blogging Platform
 
-\<p align="center">
+&#x20;\<p align="center">
 &#x20; \<strong>Share Ideas. Publish Stories. Connect with Writers.\</strong>
 \</p>
 
-\<p align="center">
-&#x20; A full-stack blogging platform where readers discover articles, authors publish content, and administrators manage the community.
-\</p>
+\<p align="center">   A full-stack blogging platform where readers discover articles, authors publish content, and administrators manage the community. \</p>
 
-\<p align="center">
-&#x20; ![React]\([https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/React-19-61DAFB?logo=react\&logoColor=black))
-&#x20; ![Node.js]\([https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js&logoColor=white](https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js\&logoColor=white))
-&#x20; ![Express.js]\([https://img.shields.io/badge/Express.js-Framework-black?logo=express](https://img.shields.io/badge/Express.js-Framework-black?logo=express))
-&#x20; ![MongoDB]\([https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb\&logoColor=white))
-&#x20; ![Tailwind CSS]\([https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss\&logoColor=white))
-\</p>
+\<p align="center">   \<img src="[https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/React-19-61DAFB?logo=react\&logoColor=black)" alt="React" />   \<img src="[https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js&logoColor=white](https://img.shields.io/badge/Node.js-Backend-339933?logo=node.js\&logoColor=white)" alt="Node.js" />   \<img src="[https://img.shields.io/badge/Express.js-Framework-black?logo=express](https://img.shields.io/badge/Express.js-Framework-black?logo=express)" alt="Express.js" />   \<img src="[https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb\&logoColor=white)" alt="MongoDB" />   \<img src="[https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss&logoColor=white](https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4?logo=tailwindcss\&logoColor=white)" alt="Tailwind CSS" /> \</p>
 
----
 
 ## About The Project
 
