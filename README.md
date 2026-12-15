@@ -34,130 +34,57 @@ DevPress is designed to provide a responsive experience across desktop and mobil
 
 ### Desktop Screenshots
 
-\<table>
-\<tr>
-\<td align="center" width="50%">
+#### Home Page
+![Desktop Home](screenshots/desktop/home.png)
 
-**Home Page**
+#### Explore Page
+![Desktop Explore](screenshots/desktop/explore.png)
 
-\<img src="screenshots/desktop/home.png" width="100%"/>
+#### Login Page
+![Desktop Login](screenshots/desktop/login.png)
 
-\</td> \<td align="center" width="50%">
+#### Register Page
+![Desktop Register](screenshots/desktop/register.png)
 
-**Explore Page**
+#### Create Article
+![Desktop Create Article](screenshots/desktop/createArticle.png)
 
-\<img src="screenshots/desktop/explore.png" width="100%"/>
+#### Article Details
+![Desktop Post Detail](screenshots/desktop/postDetail.png)
 
-\</td>
-\</tr>
-\<tr>
-\<td align="center" width="50%">
+#### Author Dashboard
+![Author Dashboard](screenshots/desktop/author-dashbaord.png)
 
-**Login Page**
+#### Published Articles
+![Published Articles](screenshots/desktop/published.png)
 
-\<img src="screenshots/desktop/login.png" width="100%"/>
+#### Bookmarks
+![Desktop Bookmarks](screenshots/desktop/bookmarks.png)
 
-\</td>
-\<td align="center" width="50%">
+#### Following
+![Desktop Following](screenshots/desktop/following.png)
 
-**Register Page**
-
-\<img src="screenshots/desktop/register.png" width="100%"/>
-
-\</td> \</tr> \<tr> \<td align="center" width="50%">
-
-**Create Article**
-
-\<img src="screenshots/desktop/createArticle.png" width="100%"/>
-
-\</td>
-\<td align="center" width="50%">
-
-**Article Details**
-
-\<img src="screenshots/desktop/postDetail.png" width="100%"/>
-
-\</td>
-\</tr>
-\<tr>
-\<td align="center" width="50%">
-
-**Author Dashboard**
-
-\<img src="screenshots/desktop/author-dashbaord.png" width="100%"/>
-
-\</td>
-\<td align="center" width="50%">
-
-**Published Articles**
-
-\<img src="screenshots/desktop/published.png" width="100%"/>
-
-\</td> \</tr> \<tr> \<td align="center" width="50%">
-
-**Bookmarks**
-
-\<img src="screenshots/desktop/bookmarks.png" width="100%"/>
-
-\</td>
-\<td align="center" width="50%">
-
-**Following**
-
-\<img src="screenshots/desktop/following.png" width="100%"/>
-
-\</td>
-\</tr>
-\</table>
+---
 
 ### Mobile Screenshots
 
-\<table>
-\<tr>
-\<td align="center" width="50%">
+#### Mobile Home
+![Mobile Home](screenshots/mobile/home.m.png)
 
-**Mobile Home**
+#### Mobile Feed
+![Mobile Feed](screenshots/mobile/feed.png)
 
-\<img src="screenshots/mobile/home.m.png" width="100%"/>
+#### Mobile Create Article
+![Mobile Create Article](screenshots/mobile/createArticle.png)
 
-\</td>
-\<td align="center" width="50%">
+#### Mobile Admin
+![Mobile Admin](screenshots/mobile/admin.png)
 
-**Mobile Feed**
+#### Mobile Bookmarks
+![Mobile Bookmark](screenshots/mobile/bookmark.png)
 
-\<img src="screenshots/mobile/feed.png" width="100%"/>
-
-\</td>
-\</tr>
-\<tr>
-\<td align="center" width="50%">
-
-**Create Article**
-
-\<img src="screenshots/mobile/createArticle.png" width="100%"/>
-
-\</td>
-\<td align="center" width="50%">
-
-**Admin Dashboard**
-
-\<img src="screenshots/mobile/admin.png" width="100%"/>
-
-\</td> \</tr> \<tr> \<td align="center" width="50%">
-
-**Bookmarks**
-
-\<img src="screenshots/mobile/bookmark.png" width="100%"/>
-
-\</td> \<td align="center" width="50%">
-
-**Following**
-
-\<img src="screenshots/mobile/following.png" width="100%"/>
-
-\</td>
-\</tr>
-\</table>
+#### Mobile Following
+![Mobile Following](screenshots/mobile/following.png)
 
 ## Features
 
