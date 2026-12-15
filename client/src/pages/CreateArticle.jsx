@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import TextAlign from "@tiptap/extension-text-align";
+
+// Apne existing API import path ko yahan same rakho
 import {
   createPost,
   updatePost,
@@ -16,20 +21,36 @@ import {
   Save,
   X,
   FileText,
+  Bold,
+  Italic,
+  Underline as UnderlineIcon,
+  Strikethrough,
+  Heading1,
+  Heading2,
+  Heading3,
+  List,
+  ListOrdered,
+  Quote,
+  Link as LinkIcon,
+  Undo,
+  Redo,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Minus,
 } from "lucide-react";
+
+// ================= NORMALIZE TAGS =================
 
 const normalizeTags = (value) => {
   let tags = value;
 
-  // JSON string ho to parse karein
   if (typeof tags === "string") {
     try {
       const parsed = JSON.parse(tags);
-      if (Array.isArray(parsed)) {
-        tags = parsed;
-      }
+      if (Array.isArray(parsed)) tags = parsed;
     } catch {
-      // Normal text ko spaces se separate karein
+      // Normal text
     }
   }
 
@@ -51,6 +72,29 @@ const normalizeTags = (value) => {
   ];
 };
 
+// ================= TOOLBAR BUTTON =================
+
+function ToolbarButton({ active, onClick, icon, title, disabled }) {
+  return (
+    <button
+      type="button"
+      title={title}
+      disabled={disabled}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className={`p-2 rounded-lg transition disabled:opacity-30 ${
+        active
+          ? "bg-black text-white"
+          : "text-gray-700 hover:bg-gray-200"
+      }`}
+    >
+      {icon}
+    </button>
+  );
+}
+
+// ================= MAIN COMPONENT =================
+
 export default function CreateArticle() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -71,6 +115,7 @@ export default function CreateArticle() {
     clearErrors,
     setValue,
     reset,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
@@ -82,8 +127,45 @@ export default function CreateArticle() {
   });
 
   const imageRegister = register("coverImage");
+  const contentValue = watch("content");
 
-  // Load Existing Article
+  // ================= TIPTAP EDITOR =================
+
+const editor = useEditor({
+  extensions: [
+    StarterKit.configure({
+      link: {
+        openOnClick: false,
+        HTMLAttributes: {
+          class: "text-blue-600 underline",
+          target: "_blank",
+          rel: "noopener noreferrer",
+        },
+      },
+    }),
+    TextAlign.configure({
+      types: ["heading", "paragraph"],
+    }),
+  ],
+  content: "",
+});
+
+  // ================= SYNC EDITOR WITH FORM =================
+
+  useEffect(() => {
+    if (!editor) return;
+
+    const currentContent = editor.getHTML();
+
+    if (contentValue !== currentContent) {
+      editor.commands.setContent(contentValue || "", {
+        emitUpdate: false,
+      });
+    }
+  }, [editor, contentValue]);
+
+  // ================= LOAD EXISTING ARTICLE =================
+
   useEffect(() => {
     if (!isEditMode) return;
 
@@ -96,7 +178,6 @@ export default function CreateArticle() {
 
         let post = location.state?.post;
 
-        // Fallback: load post if page is refreshed
         if (!post || post._id !== editId) {
           const [draftData, publishedData] = await Promise.all([
             getMyDrafts(),
@@ -125,11 +206,7 @@ export default function CreateArticle() {
           coverImage: null,
         });
 
-        // Normalize existing tags before showing in input
-        setTagsValue(
-          normalizeTags(post.tags).join(", ")
-        );
-
+        setTagsValue(normalizeTags(post.tags).join(", "));
         setImagePreview(post.coverImage || "");
       } catch (error) {
         if (!cancelled) {
@@ -149,7 +226,8 @@ export default function CreateArticle() {
     };
   }, [editId, isEditMode, location.state, reset]);
 
-  // Cover Image
+  // ================= IMAGE HANDLING =================
+
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
 
@@ -159,14 +237,49 @@ export default function CreateArticle() {
     clearErrors("coverImage");
   };
 
-  // Remove Image
   const removeImage = () => {
     setImagePreview("");
     setValue("coverImage", null);
     clearErrors("coverImage");
   };
 
-  // Create / Update Article
+  // ================= LINK HANDLING =================
+
+  const handleAddLink = () => {
+    if (!editor) return;
+
+    const previousUrl = editor.getAttributes("link").href;
+
+    const url = window.prompt(
+      "Enter URL:",
+      previousUrl || "https://"
+    );
+
+    if (url === null) return;
+
+    if (!url.trim()) {
+      editor.chain().focus().unsetLink().run();
+      return;
+    }
+
+    try {
+      const parsedUrl = new URL(url);
+
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        alert("Please enter a valid HTTP or HTTPS URL.");
+        return;
+      }
+
+      editor.chain().focus().setLink({
+        href: parsedUrl.href,
+      }).run();
+    } catch {
+      alert("Please enter a valid URL.");
+    }
+  };
+
+  // ================= CREATE / UPDATE ARTICLE =================
+
   const onSubmit = async (values, status) => {
     try {
       clearErrors();
@@ -175,9 +288,8 @@ export default function CreateArticle() {
 
       formData.append("title", values.title);
       formData.append("description", values.description);
-      formData.append("content", values.content);
+      formData.append("content", editor?.getHTML() || "");
 
-      // Always send clean tags array
       const tags = normalizeTags(tagsValue);
 
       formData.append("tags", JSON.stringify(tags));
@@ -236,6 +348,8 @@ export default function CreateArticle() {
     }
   };
 
+  // ================= LOADING =================
+
   if (loadingPost) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -252,6 +366,7 @@ export default function CreateArticle() {
         <p className="text-red-600 mb-5">{postError}</p>
 
         <button
+          type="button"
           onClick={() => navigate("/author/dashboard")}
           className="bg-black text-white px-5 py-3 rounded-xl"
         >
@@ -261,10 +376,13 @@ export default function CreateArticle() {
     );
   }
 
+  // ================= UI =================
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
 
-      {/* Header */}
+      {/* HEADER */}
+
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <FileText size={30} />
@@ -281,7 +399,8 @@ export default function CreateArticle() {
         </p>
       </div>
 
-      {/* General Error */}
+      {/* GENERAL ERROR */}
+
       {errors.root && (
         <div className="bg-red-50 border border-red-200 text-red-600 p-4 rounded-xl mb-6">
           {errors.root.message}
@@ -290,7 +409,8 @@ export default function CreateArticle() {
 
       <form className="space-y-6">
 
-        {/* Title */}
+        {/* TITLE */}
+
         <div>
           <label className="block font-semibold mb-2">
             Article Title
@@ -310,7 +430,8 @@ export default function CreateArticle() {
           )}
         </div>
 
-        {/* Description */}
+        {/* DESCRIPTION */}
+
         <div>
           <label className="block font-semibold mb-2">
             Short Description
@@ -331,18 +452,174 @@ export default function CreateArticle() {
           )}
         </div>
 
-        {/* Content */}
+        {/* ARTICLE CONTENT */}
+
         <div>
           <label className="block font-semibold mb-2">
             Article Content
           </label>
 
-          <textarea
-            {...register("content")}
-            rows={14}
-            placeholder="Start writing your article..."
-            className="w-full border border-gray-300 rounded-xl p-3 outline-none focus:ring-2 focus:ring-black resize-y"
-          />
+          <div className="border border-gray-300 rounded-xl overflow-hidden bg-white">
+
+            {/* TOOLBAR */}
+
+            <div className="flex flex-wrap items-center gap-1 p-3 border-b bg-gray-50">
+
+              <ToolbarButton
+                active={editor?.isActive("bold")}
+                onClick={() => editor?.chain().focus().toggleBold().run()}
+                icon={<Bold size={18} />}
+                title="Bold"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("italic")}
+                onClick={() => editor?.chain().focus().toggleItalic().run()}
+                icon={<Italic size={18} />}
+                title="Italic"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("underline")}
+                onClick={() => editor?.chain().focus().toggleUnderline().run()}
+                icon={<UnderlineIcon size={18} />}
+                title="Underline"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("strike")}
+                onClick={() => editor?.chain().focus().toggleStrike().run()}
+                icon={<Strikethrough size={18} />}
+                title="Strikethrough"
+                disabled={!editor}
+              />
+
+              <div className="w-px h-6 bg-gray-300 mx-1" />
+
+              <ToolbarButton
+                active={editor?.isActive("heading", { level: 1 })}
+                onClick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}
+                icon={<Heading1 size={18} />}
+                title="Heading 1"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("heading", { level: 2 })}
+                onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
+                icon={<Heading2 size={18} />}
+                title="Heading 2"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("heading", { level: 3 })}
+                onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
+                icon={<Heading3 size={18} />}
+                title="Heading 3"
+                disabled={!editor}
+              />
+
+              <div className="w-px h-6 bg-gray-300 mx-1" />
+
+              <ToolbarButton
+                active={editor?.isActive("bulletList")}
+                onClick={() => editor?.chain().focus().toggleBulletList().run()}
+                icon={<List size={18} />}
+                title="Bullet List"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("orderedList")}
+                onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+                icon={<ListOrdered size={18} />}
+                title="Numbered List"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive("blockquote")}
+                onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+                icon={<Quote size={18} />}
+                title="Blockquote"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={false}
+                onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+                icon={<Minus size={18} />}
+                title="Horizontal Line"
+                disabled={!editor}
+              />
+
+              <div className="w-px h-6 bg-gray-300 mx-1" />
+
+              <ToolbarButton
+                active={editor?.isActive("link")}
+                onClick={handleAddLink}
+                icon={<LinkIcon size={18} />}
+                title="Add Link"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive({ textAlign: "left" })}
+                onClick={() => editor?.chain().focus().setTextAlign("left").run()}
+                icon={<AlignLeft size={18} />}
+                title="Align Left"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive({ textAlign: "center" })}
+                onClick={() => editor?.chain().focus().setTextAlign("center").run()}
+                icon={<AlignCenter size={18} />}
+                title="Align Center"
+                disabled={!editor}
+              />
+
+              <ToolbarButton
+                active={editor?.isActive({ textAlign: "right" })}
+                onClick={() => editor?.chain().focus().setTextAlign("right").run()}
+                icon={<AlignRight size={18} />}
+                title="Align Right"
+                disabled={!editor}
+              />
+
+              <div className="w-px h-6 bg-gray-300 mx-1" />
+
+              <ToolbarButton
+                active={false}
+                onClick={() => editor?.chain().focus().undo().run()}
+                icon={<Undo size={18} />}
+                title="Undo"
+                disabled={!editor || !editor.can().undo()}
+              />
+
+              <ToolbarButton
+                active={false}
+                onClick={() => editor?.chain().focus().redo().run()}
+                icon={<Redo size={18} />}
+                title="Redo"
+                disabled={!editor || !editor.can().redo()}
+              />
+
+            </div>
+
+            {/* EDITOR AREA */}
+
+            <EditorContent editor={editor} />
+
+            <div className="border-t px-4 py-2 text-xs text-gray-400">
+              Write and format your article here.
+            </div>
+
+          </div>
 
           {errors.content && (
             <p className="text-red-500 text-sm mt-1">
@@ -351,7 +628,8 @@ export default function CreateArticle() {
           )}
         </div>
 
-        {/* Tags */}
+        {/* TAGS */}
+
         <div>
           <label className="block font-semibold mb-2">
             Tags
@@ -376,7 +654,8 @@ export default function CreateArticle() {
           )}
         </div>
 
-        {/* Cover Image */}
+        {/* COVER IMAGE */}
+
         <div>
           <label className="block font-semibold mb-2">
             Cover Image
@@ -406,6 +685,7 @@ export default function CreateArticle() {
                 handleImageChange(e);
               }}
             />
+
           </label>
 
           {errors.coverImage && (
@@ -414,7 +694,6 @@ export default function CreateArticle() {
             </p>
           )}
 
-          {/* Image Preview */}
           {imagePreview && (
             <div className="relative mt-4">
               <img
@@ -434,15 +713,14 @@ export default function CreateArticle() {
           )}
         </div>
 
-        {/* Buttons */}
+        {/* ACTION BUTTONS */}
+
         <div className="flex flex-wrap justify-end gap-3 pt-4 border-t">
 
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={handleSubmit((values) =>
-              onSubmit(values, "draft")
-            )}
+            onClick={handleSubmit((values) => onSubmit(values, "draft"))}
             className="flex items-center gap-2 border border-gray-300 px-5 py-3 rounded-xl hover:bg-gray-100 disabled:opacity-50"
           >
             <Save size={18} />
@@ -457,9 +735,7 @@ export default function CreateArticle() {
           <button
             type="button"
             disabled={isSubmitting}
-            onClick={handleSubmit((values) =>
-              onSubmit(values, "published")
-            )}
+            onClick={handleSubmit((values) => onSubmit(values, "published"))}
             className="flex items-center gap-2 bg-black text-white px-5 py-3 rounded-xl hover:bg-gray-800 disabled:opacity-50"
           >
             <Send size={18} />

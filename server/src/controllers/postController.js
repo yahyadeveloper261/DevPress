@@ -7,7 +7,6 @@ import { Follow } from "../models/Follow.js";
 //create a post (only author)
 import { User } from "../models/User.js";
 
-
 // Cloudinary image cleanup helpers
 
 const getCloudinaryPublicId = (imageUrl) => {
@@ -46,7 +45,6 @@ const deleteCloudinaryImage = async (imageUrl) => {
     console.error("Cloudinary cleanup error:", error.message);
   }
 };
-
 
 export const createPost = async (req, res) => {
   try {
@@ -97,12 +95,7 @@ export const createPost = async (req, res) => {
 
 export const getFeed = async (req, res) => {
   try {
-    const {
-      cursor,
-      tag,
-      search,
-      feedType = "forYou",
-    } = req.query;
+    const { cursor, tag, search, feedType = "forYou" } = req.query;
 
     const limit = 8;
 
@@ -117,10 +110,9 @@ export const getFeed = async (req, res) => {
 
     // Search Filter
     if (search && search.trim()) {
-      const escapedSearch = search.trim().replace(
-        /[.*+?^${}()|[\]\\]/g,
-        "\\$&"
-      );
+      const escapedSearch = search
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
       const searchRegex = new RegExp(escapedSearch, "i");
 
@@ -142,10 +134,7 @@ export const getFeed = async (req, res) => {
       sort = { totalLikes: -1, createdAt: -1, _id: -1 };
     } else if (feedType === "trending") {
       sort = { recentLikes: -1, createdAt: -1, _id: -1 };
-    } else if (
-      feedType !== "forYou" &&
-      feedType !== "latest"
-    ) {
+    } else if (feedType !== "forYou" && feedType !== "latest") {
       return res.status(400).json({
         success: false,
         message: "Invalid feed type",
@@ -153,13 +142,24 @@ export const getFeed = async (req, res) => {
     }
 
     // Home Statistics + Tags
-    const [totalFeeds, totalReaders, totalWriters, allTags] =
-      await Promise.all([
+    const [totalFeeds, totalReaders, totalWriters, allTags] = await Promise.all(
+      [
         Post.countDocuments({ status: "published" }),
         User.countDocuments({ role: "reader" }),
         User.countDocuments({ role: "author" }),
         Post.distinct("tags", { status: "published" }),
-      ]);
+      ],
+    );
+
+    const normalizedTags = [
+      ...new Set(
+        allTags
+          .flat(Infinity)
+          .filter((item) => typeof item === "string")
+          .map((item) => item.trim().replace(/^#+/, "").toLowerCase())
+          .filter(Boolean),
+      ),
+    ];
 
     // Cursor Pagination for Latest and For You
     if (cursor && (feedType === "forYou" || feedType === "latest")) {
@@ -188,9 +188,7 @@ export const getFeed = async (req, res) => {
 
     // Popular / Trending aggregation
     if (feedType === "popular" || feedType === "trending") {
-      const sevenDaysAgo = new Date(
-        Date.now() - 7 * 24 * 60 * 60 * 1000
-      );
+      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
       const pipeline = [
         { $match: filter },
@@ -214,10 +212,7 @@ export const getFeed = async (req, res) => {
                   input: "$likes",
                   as: "like",
                   cond: {
-                    $gte: [
-                      "$$like.createdAt",
-                      sevenDaysAgo,
-                    ],
+                    $gte: ["$$like.createdAt", sevenDaysAgo],
                   },
                 },
               },
@@ -273,7 +268,8 @@ export const getFeed = async (req, res) => {
         totalFeeds,
         totalReaders,
         totalWriters,
-        tags: allTags,
+        tags: normalizedTags,
+        allTags: normalizedTags,
         posts,
         nextCursor: null,
         hasMore: false,
@@ -290,9 +286,7 @@ export const getFeed = async (req, res) => {
 
     if (hasMore) posts.pop();
 
-    const nextCursor = hasMore
-      ? posts[posts.length - 1]._id
-      : null;
+    const nextCursor = hasMore ? posts[posts.length - 1]._id : null;
 
     return res.status(200).json({
       success: true,
@@ -302,12 +296,12 @@ export const getFeed = async (req, res) => {
       totalFeeds,
       totalReaders,
       totalWriters,
-      tags: allTags,
+      tags: normalizedTags,
+      allTags: normalizedTags,
       posts,
       nextCursor,
       hasMore,
     });
-
   } catch (error) {
     console.error("Get Feed Error:", error);
 
@@ -317,8 +311,6 @@ export const getFeed = async (req, res) => {
     });
   }
 };
-
-
 
 ///get single post by slug (public)
 export const getPostBySlug = async (req, res) => {
@@ -345,9 +337,6 @@ export const getPostBySlug = async (req, res) => {
     res.status(500).json({ message: "Failed to get post by slug" });
   }
 };
-
-
-
 
 // UPDATE POST (only author's own post)
 
@@ -421,10 +410,7 @@ export const updatePost = async (req, res) => {
 
       const words = cleanContent.trim().split(/\s+/).length;
 
-      updateData.readingTime = Math.max(
-        1,
-        Math.ceil(words / 200)
-      );
+      updateData.readingTime = Math.max(1, Math.ceil(words / 200));
     }
 
     // Add new image
@@ -442,7 +428,7 @@ export const updatePost = async (req, res) => {
       {
         new: true,
         runValidators: true,
-      }
+      },
     );
 
     if (!post) {
@@ -471,8 +457,6 @@ export const updatePost = async (req, res) => {
     });
   }
 };
-
-
 
 // DELETE POST (author own post & admin)
 
@@ -563,12 +547,7 @@ export const getMyPublisheds = async (req, res) => {
 // EXPLORE POSTS
 export const getExplorePosts = async (req, res) => {
   try {
-    const {
-      search = "",
-      tag = "",
-      page = 1,
-      limit = 9,
-    } = req.query;
+    const { search = "", tag = "", page = 1, limit = 9 } = req.query;
 
     const currentPage = Math.max(1, Number(page) || 1);
     const pageLimit = Math.min(30, Math.max(1, Number(limit) || 9));
@@ -579,10 +558,9 @@ export const getExplorePosts = async (req, res) => {
 
     // Search by title, description, content or tags
     if (search.trim()) {
-      const escapedSearch = search.trim().replace(
-        /[.*+?^${}()|[\]\\]/g,
-        "\\$&"
-      );
+      const escapedSearch = search
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
       const searchRegex = new RegExp(escapedSearch, "i");
 
@@ -638,16 +616,12 @@ export const getExplorePosts = async (req, res) => {
   }
 };
 
-
 // GET FOLLOWING AUTHORS POSTS
 export const getFollowingFeed = async (req, res) => {
   try {
     const userId = req.user.userId;
 
-    const {
-      page = 1,
-      limit = 9,
-    } = req.query;
+    const { page = 1, limit = 9 } = req.query;
 
     const currentPage = Math.max(1, Number(page) || 1);
     const pageLimit = Math.min(30, Math.max(1, Number(limit) || 9));
@@ -708,8 +682,6 @@ export const getFollowingFeed = async (req, res) => {
   }
 };
 
-
-
 // AUTHOR DASHBOARD STATS
 export const getAuthorDashboardStats = async (req, res) => {
   try {
@@ -726,16 +698,14 @@ export const getAuthorDashboardStats = async (req, res) => {
     const totalPosts = posts.length;
 
     const totalPublished = posts.filter(
-      (post) => post.status === "published"
+      (post) => post.status === "published",
     ).length;
 
-    const totalDrafts = posts.filter(
-      (post) => post.status === "draft"
-    ).length;
+    const totalDrafts = posts.filter((post) => post.status === "draft").length;
 
     const totalViews = posts.reduce(
       (total, post) => total + (post.views || 0),
-      0
+      0,
     );
 
     // Likes and comments count
@@ -765,7 +735,6 @@ export const getAuthorDashboardStats = async (req, res) => {
     });
   }
 };
-
 
 export const getTopWriters = async (req, res) => {
   try {
@@ -840,4 +809,3 @@ export const getTopWriters = async (req, res) => {
     });
   }
 };
-

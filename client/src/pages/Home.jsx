@@ -1,10 +1,4 @@
-
-import {
-  useEffect,
-  useState,
-  useRef,
-  useCallback,
-} from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 
 import { Search, X } from "lucide-react";
 import { getFeed } from "../services/postApi";
@@ -14,6 +8,21 @@ import LatestArticles from "../components/home/LatestArticles";
 import HomeSidebar from "../components/home/HomeSidebar";
 import JoinCommunity from "../components/home/JoinCommunity";
 import Footer from "../components/home/Footer";
+
+// Normalize tags received from backend
+const normalizeTags = (rawTags) => {
+  if (!Array.isArray(rawTags)) return [];
+
+  return [
+    ...new Set(
+      rawTags
+        .flat(Infinity)
+        .filter((tag) => typeof tag === "string")
+        .map((tag) => tag.trim().replace(/^#/, ""))
+        .filter((tag) => tag.length > 0),
+    ),
+  ];
+};
 
 export default function Home() {
   // Feed states
@@ -26,15 +35,15 @@ export default function Home() {
   const [nextCursor, setNextCursor] = useState(null);
   const [hasMore, setHasMore] = useState(false);
 
-  // Dynamic Tags
+  // Tags
   const [tags, setTags] = useState([]);
   const [selectedTag, setSelectedTag] = useState("");
 
-  // Search states
+  // Search
   const [searchInput, setSearchInput] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Scroll references
+  // Refs
   const articlesRef = useRef(null);
   const loadMoreRef = useRef(null);
   const loadingMoreRef = useRef(false);
@@ -43,8 +52,9 @@ export default function Home() {
   const [feeds, setFeeds] = useState(0);
   const [writers, setWriters] = useState(0);
   const [readers, setReaders] = useState(0);
-///islogin
-const isLoggedIn = Boolean(localStorage.getItem("token"));
+
+  const isLoggedIn = Boolean(localStorage.getItem("token"));
+
   // Fetch Feed
   const fetchPosts = async (tag = "", search = "") => {
     try {
@@ -57,36 +67,30 @@ const isLoggedIn = Boolean(localStorage.getItem("token"));
       const data = await getFeed(null, tag, search);
 
       setPost(data.posts || []);
-      setNextCursor(data.nextCursor);
-      setHasMore(data.hasMore);
+      setNextCursor(data.nextCursor || null);
+      setHasMore(Boolean(data.hasMore));
 
-    const rawTags = data.tags || [];
+      // Backend tags
+      const receivedTags = data.tags ?? data.allTags ?? [];
+      const normalizedTags = normalizeTags(receivedTags);
 
-const normalizedTags = rawTags
-  .flat(Infinity)
-  .filter(Boolean)
-  .flatMap((item) =>
-    String(item)
-      .replace(/[*#\[\]"']/g, " ")
-      .split(/[,\s]+/)
-  )
-  .map((tag) => tag.trim().toLowerCase())
-  .filter((tag) => /^[a-z0-9-]+$/i.test(tag));
-
-setTags([...new Set(normalizedTags)]);
+      setTags(normalizedTags);
 
       setWriters(data.totalWriters || 0);
       setReaders(data.totalReaders || 0);
       setFeeds(data.totalFeeds || 0);
+
+      console.log("HOME TAGS:", receivedTags);
+      console.log("NORMALIZED TAGS:", normalizedTags);
     } catch (error) {
       console.error("Get Feed Error:", error);
-      setError(error.message);
+      setError(error.message || "Unable to load articles.");
     } finally {
       setLoading(false);
     }
   };
 
-  // First Page Load + Tag Change + Search Change
+  // Initial Load + Tag/Search Change
   useEffect(() => {
     fetchPosts(selectedTag, searchQuery);
   }, [selectedTag, searchQuery]);
@@ -94,7 +98,6 @@ setTags([...new Set(normalizedTags)]);
   // Search Submit
   const handleSearch = (e) => {
     e.preventDefault();
-
     setSearchQuery(searchInput.trim());
 
     setTimeout(() => {
@@ -113,11 +116,7 @@ setTags([...new Set(normalizedTags)]);
 
   // Load More Posts
   const loadMorePosts = useCallback(async () => {
-    if (
-      !nextCursor ||
-      loadingMoreRef.current ||
-      !hasMore
-    ) {
+    if (!nextCursor || loadingMoreRef.current || !hasMore) {
       return;
     }
 
@@ -126,22 +125,15 @@ setTags([...new Set(normalizedTags)]);
       setLoadingMore(true);
       setError("");
 
-      const data = await getFeed(
-        nextCursor,
-        selectedTag,
-        searchQuery
-      );
+      const data = await getFeed(nextCursor, selectedTag, searchQuery);
 
-      setPost((prevPosts) => [
-        ...prevPosts,
-        ...(data.posts || []),
-      ]);
+      setPost((prevPosts) => [...prevPosts, ...(data.posts || [])]);
 
-      setNextCursor(data.nextCursor);
-      setHasMore(data.hasMore);
+      setNextCursor(data.nextCursor || null);
+      setHasMore(Boolean(data.hasMore));
     } catch (error) {
       console.error("Load More Error:", error);
-      setError(error.message);
+      setError(error.message || "Unable to load more articles.");
     } finally {
       loadingMoreRef.current = false;
       setLoadingMore(false);
@@ -150,11 +142,15 @@ setTags([...new Set(normalizedTags)]);
 
   // Infinite Scroll
   useEffect(() => {
+    const currentElement = loadMoreRef.current;
+
+    if (!currentElement || !hasMore || loading || loadingMore) {
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-
-        if (entry.isIntersecting) {
+        if (entries[0].isIntersecting) {
           loadMorePosts();
         }
       },
@@ -162,26 +158,15 @@ setTags([...new Set(normalizedTags)]);
         root: null,
         rootMargin: "200px",
         threshold: 0,
-      }
+      },
     );
 
-    const currentElement = loadMoreRef.current;
+    observer.observe(currentElement);
 
-    if (
-      currentElement &&
-      hasMore &&
-      !loading &&
-      !loadingMore
-    ) {
-      observer.observe(currentElement);
-    }
-
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [loadMorePosts, hasMore, loading, loadingMore]);
 
-  // Select Tag + Scroll to Articles
+  // Select Tag
   const handleTagSelect = (tag) => {
     setSelectedTag((prev) => (prev === tag ? "" : tag));
 
@@ -195,28 +180,16 @@ setTags([...new Set(normalizedTags)]);
 
   return (
     <div className="min-h-screen bg-slate-50">
-
       <div className="mx-auto grid max-w-[1500px] grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
-
         <main className="min-w-0">
-
-          {/* Hero */}
-          <Hero
-            feeds={feeds}
-            writers={writers}
-            readers={readers}
-          />
-
+          <Hero feeds={feeds} writers={writers} readers={readers} />
 
           {/* Search Bar */}
           <form
             onSubmit={handleSearch}
             className="mb-8 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
           >
-            <Search
-              size={21}
-              className="ml-2 shrink-0 text-slate-400"
-            />
+            <Search size={21} className="ml-2 shrink-0 text-slate-400" />
 
             <input
               type="text"
@@ -246,16 +219,10 @@ setTags([...new Set(normalizedTags)]);
             </button>
           </form>
 
-          {/* Articles Section */}
-          <div
-            ref={articlesRef}
-            className="scroll-mt-24"
-          >
-
-            {/* Active Filters */}
+          {/* Articles */}
+          <div ref={articlesRef} className="scroll-mt-24">
             {(selectedTag || searchQuery) && (
               <div className="mb-5 flex flex-wrap items-center gap-3">
-
                 {selectedTag && (
                   <span className="rounded-lg bg-violet-100 px-3 py-2 text-sm font-semibold text-violet-700">
                     Tag: {selectedTag}
@@ -280,58 +247,42 @@ setTags([...new Set(normalizedTags)]);
               </div>
             )}
 
-            {/* Loading */}
             {loading && (
               <p className="py-10 text-center text-slate-500">
                 Loading articles...
               </p>
             )}
 
-            {/* Error */}
             {!loading && error && (
-              <p className="py-6 text-center text-red-500">
-                {error}
-              </p>
+              <p className="py-6 text-center text-red-500">{error}</p>
             )}
 
-            {/* Articles */}
-            {!loading && !error && (
-              <LatestArticles post={post} />
-            )}
+            {!loading && !error && <LatestArticles post={post} />}
 
-            {/* Infinite Scroll Trigger */}
             {!loading && !loadingMore && hasMore && (
-              <div
-                ref={loadMoreRef}
-                className="h-10"
-              />
+              <div ref={loadMoreRef} className="h-10" />
             )}
 
-            {/* Loading More */}
             {loadingMore && (
               <div className="flex items-center justify-center gap-3 py-10 text-violet-600">
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-violet-600 border-t-transparent" />
-
                 <span className="text-sm font-medium">
                   Loading more articles...
                 </span>
               </div>
             )}
 
-            {/* End Message */}
             {!loading && !hasMore && post.length > 0 && (
               <p className="py-8 text-center text-sm text-slate-500">
                 You have reached the end of all articles.
               </p>
             )}
 
-            {/* No Posts */}
             {!loading && !error && post.length === 0 && (
               <p className="py-10 text-center text-slate-500">
                 No articles found.
               </p>
             )}
-
           </div>
         </main>
 
@@ -343,13 +294,11 @@ setTags([...new Set(normalizedTags)]);
             onTagSelect={handleTagSelect}
           />
         </aside>
-
       </div>
 
-    {!isLoggedIn && <JoinCommunity />}
+      {!isLoggedIn && <JoinCommunity />}
 
       <Footer />
-
     </div>
   );
 }
