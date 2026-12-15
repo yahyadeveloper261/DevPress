@@ -74,8 +74,10 @@ It provides a complete blogging environment with role-based access control, allo
 
 ## Project Structure
 
+## Project Structure
+
 ```text
-DevPress/
+devpress/
 │
 ├── client/
 │   ├── public/
@@ -84,11 +86,16 @@ DevPress/
 │   └── package.json
 │
 ├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── utils/
+│   │   ├── scripts/
+│   │   └── validations/
+│   │
 │   ├── .env.example
 │   └── package.json
 │
@@ -105,7 +112,7 @@ DevPress/
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
-cd DevPress
+cd devpress
 ```
 
 ### 2. Backend Setup
