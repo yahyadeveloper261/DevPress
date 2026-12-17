@@ -1,5 +1,6 @@
 
 import { Routes, Route } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 
 import { Register } from "./pages/Register";
 import { Login } from "./pages/Login";
@@ -17,7 +18,6 @@ import Explore from "./pages/Explore";
 import Following from "./pages/Following";
 import PeopleToFollow from "./pages/PeopleToFollow";
 
-// Admin Dashboard
 import AdminDashboard from "./pages/AdminDashboard";
 import ManageUsers from "./pages/ManageUsers";
 import ManagePosts from "./pages/ManagePosts";
@@ -26,22 +26,71 @@ import ManageComments from "./pages/ManageComments";
 import MainLayout from "./components/layout/MainLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 
+const SITE_URL = "https://devpress.balochyahya753.workers.dev/";
+
+function HomeSEO() {
+  return (
+    <Helmet>
+      <title>DevPress | Share Ideas. Publish Stories. Connect with Writers.</title>
+
+      <meta
+        name="description"
+        content="Discover insightful articles, share your ideas, publish stories, and connect with writers on DevPress."
+      />
+
+      <meta
+        name="keywords"
+        content="DevPress, blog platform, articles, writers, technology blogs, publish articles"
+      />
+
+      <meta name="robots" content="index, follow" />
+
+      <link rel="canonical" href={SITE_URL} />
+
+      <meta property="og:title" content="DevPress | Share Ideas. Publish Stories." />
+      <meta
+        property="og:description"
+        content="Discover insightful articles, share your ideas, publish stories, and connect with writers on DevPress."
+      />
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content={SITE_URL} />
+
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta
+        name="twitter:title"
+        content="DevPress | Share Ideas. Publish Stories."
+      />
+      <meta
+        name="twitter:description"
+        content="Discover insightful articles and connect with writers on DevPress."
+      />
+    </Helmet>
+  );
+}
+
 export default function App() {
   return (
     <Routes>
-
       {/* Post Details - No Navbar / Sidebar */}
       <Route path="/posts/:slug" element={<PostDetails />} />
 
       {/* Main Layout - Navbar + Sidebar */}
       <Route element={<MainLayout />}>
-
         {/* Authentication Pages */}
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
         {/* Public Pages */}
-        <Route path="/" element={<Home />} />
+        <Route
+          path="/"
+          element={
+            <>
+              <HomeSEO />
+              <Home />
+            </>
+          }
+        />
+
         <Route path="/feed" element={<Feed />} />
         <Route path="/explore" element={<Explore />} />
 
@@ -67,7 +116,6 @@ export default function App() {
           <Route path="/admin/posts" element={<ManagePosts />} />
           <Route path="/admin/comments" element={<ManageComments />} />
         </Route>
-
       </Route>
     </Routes>
   );

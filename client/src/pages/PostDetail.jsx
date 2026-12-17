@@ -1,4 +1,4 @@
-
+import { Helmet } from "react-helmet-async";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
@@ -590,8 +590,34 @@ export default function PostDetails() {
   // Normalize post tags once
   const postTags = normalizeTags(post.tags);
 
+  // SEO metadata for the current article
+  const pageUrl = window.location.href;
+  const pageTitle = `${post.title} | DevPress`;
+  const pageDescription =
+    post.description || "Read this article on DevPress.";
+  const pageImage = post.coverImage;
+
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-12">
+    <>
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={pageUrl} />
+        {pageImage && <meta property="og:image" content={pageImage} />}
+
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDescription} />
+        {pageImage && <meta name="twitter:image" content={pageImage} />}
+
+        <link rel="canonical" href={pageUrl} />
+      </Helmet>
+
+      <div className="min-h-screen bg-slate-50 px-4 py-12">
       <article className="mx-auto max-w-4xl">
 
         {/* Back Button */}
@@ -838,6 +864,7 @@ export default function PostDetails() {
           </div>
         </section>
       </article>
-    </div>
+      </div>
+    </>
   );
 }

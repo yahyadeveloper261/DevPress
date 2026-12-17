@@ -349,6 +349,56 @@ export const deletePostByAdmin = async (req, res) => {
   }
 };
 
+
+// ======================================
+// UNPUBLISH POST
+// ======================================
+export const unpublishPostByAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid post ID",
+      });
+    }
+
+    const post = await Post.findById(id);
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: "Post not found",
+      });
+    }
+
+    if (post.status === "draft") {
+      return res.status(400).json({
+        success: false,
+        message: "Post is already unpublished",
+      });
+    }
+
+    post.status = "draft";
+    await post.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Post unpublished successfully",
+      post,
+    });
+  } catch (error) {
+    console.error("Admin Unpublish Post:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to unpublish post",
+    });
+  }
+};
+
+
 // ======================================
 // GET ALL COMMENTS
 // ======================================

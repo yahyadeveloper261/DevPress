@@ -75,6 +75,21 @@ export const getAllPosts = async (params = {}) => {
   return data;
 };
 
+// Unpublish post
+export const unpublishAdminPost = async (id) => {
+  const res = await apiFetch(`/admin/posts/${id}/unpublish`, {
+    method: "PATCH",
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || "Failed to unpublish post");
+  }
+
+  return data;
+};
+
 // Delete post
 export const deleteAdminPost = async (id) => {
   const res = await apiFetch(`/admin/posts/${id}`, {

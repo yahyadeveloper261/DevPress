@@ -8,6 +8,7 @@ import {
   deleteUser,
   getAllPosts,
   deletePostByAdmin,
+unpublishPostByAdmin,
   getAllComments,
   deleteCommentByAdmin,
 } from "../controllers/adminController.js";
@@ -27,6 +28,8 @@ adminRouter.delete("/users/:id", deleteUser);
 
 adminRouter.get("/posts", getAllPosts);
 adminRouter.delete("/posts/:id", deletePostByAdmin);
+
+adminRouter.patch("/posts/:id/unpublish", unpublishPostByAdmin);
 
 adminRouter.get("/comments", getAllComments);
 adminRouter.delete("/comments/:id", deleteCommentByAdmin);

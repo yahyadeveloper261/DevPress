@@ -11,7 +11,11 @@ import {
   ArrowLeft,
 } from "lucide-react";
 
-import { getAllPosts, deleteAdminPost } from "../services/adminApi";
+import {
+  getAllPosts,
+  deleteAdminPost,
+  unpublishAdminPost,
+} from "../services/adminApi";
 
 export default function ManagePosts() {
   const navigate = useNavigate();
@@ -81,6 +85,28 @@ export default function ManagePosts() {
       await fetchPosts();
     } catch (err) {
       setError(err.message || "Failed to delete post");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  // Unpublish Post
+  const handleUnpublish = async (post) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to unpublish "${post.title}"?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setActionId(post._id);
+      setError("");
+
+      await unpublishAdminPost(post._id);
+
+      await fetchPosts();
+    } catch (err) {
+      setError(err.message || "Failed to unpublish post");
     } finally {
       setActionId(null);
     }
@@ -288,6 +314,17 @@ export default function ManagePosts() {
                             className="rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
                           >
                             <Eye size={17} />
+                          </button>
+                        )}
+
+                        {post.status === "published" && (
+                          <button
+                            onClick={() => handleUnpublish(post)}
+                            disabled={actionId === post._id}
+                            title="Unpublish Post"
+                            className="rounded-lg border border-amber-100 p-2 text-amber-600 hover:bg-amber-50 disabled:opacity-50"
+                          >
+                            <RefreshCw size={17} />
                           </button>
                         )}
 
